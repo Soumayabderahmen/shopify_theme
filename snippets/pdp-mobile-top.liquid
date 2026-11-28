@@ -300,16 +300,23 @@
       <button class="pdp-m__tmore" type="button" data-pdp-title-more aria-label="{{ 'mobile.pdp.show_all' | t | escape }}" aria-expanded="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
     </div>
     {%- comment -%}
-      Vendeur : la marque du produit (ex. Nike). D'abord le vendeur Shopify (s'il n'est pas le nom de la boutique), sinon la
+      Vendeur : la marque du produit (ex. Nike). D'abord le champ « custom.marque » (marque tirée du titre ; le « Vendor » reste
+      platinumshop pour Google Shopping et les autres canaux), puis le vendeur Shopify (s'il n'est pas la boutique), sinon la
       marque citée dans le titre (mêmes listes que les cartes : snippets/mshein-card.liquid, snippets/shoe-brand.liquid),
       sinon la boutique ; dans ce dernier cas, assets/mshein-card.js cherche encore la marque dans assets/mobile-brands.json.
     {%- endcomment -%}
     {%- liquid
       assign pm_seller = product.vendor | strip
       assign pm_seller_key = pm_seller | downcase | remove: ' '
+      assign pm_seller_start = pm_seller_key | slice: 0, 8
       assign pm_shop_key = shop.name | downcase | remove: ' '
       assign pm_seller_url = ''
-      if pm_seller != blank and pm_seller_key != pm_shop_key and pm_seller_key != 'platinumshop'
+      assign pm_marque = product.metafields.custom.marque.value | strip
+      if pm_marque != blank
+        assign pm_seller = pm_marque
+        assign pm_seller_q = pm_seller | url_encode
+        assign pm_seller_url = routes.search_url | append: '?q=' | append: pm_seller_q
+      elsif pm_seller != blank and pm_seller_key != pm_shop_key and pm_seller_start != 'platinum'
         assign pm_seller_url = pm_seller | url_for_vendor
       else
         assign pm_seller = ''
