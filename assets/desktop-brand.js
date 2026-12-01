@@ -387,7 +387,9 @@
     }
 
     // ---------- Barre compacte ----------
-    var heroPills = root.querySelector('.br-pills');
+    // Repère : la rangée de pastilles du haut, ou (pastilles cachées) la ligne « Brand originale · … prodotti » ; avant,
+    // la rangée cachée mesurait 0 et la barre compacte restait affichée dès l'arrivée, par-dessus la recherche.
+    var heroPills = root.querySelector('.br-pills:not([hidden])') || root.querySelector('.br-hero__meta');
     var sticky = root.querySelector('[data-br-sticky]');
     // Juste sous l'en-tête du site (collé en haut) : bas de l'en-tête à l'écran, 0 quand il n'est pas visible
     var siteHeader = document.querySelector('#root > [id$="__header"]');
