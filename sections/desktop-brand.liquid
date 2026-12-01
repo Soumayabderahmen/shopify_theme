@@ -232,7 +232,9 @@
     {%- assign br_count_b = '<b>' | append: br_count_s | append: '</b>' -%}
     <p class="br-hero__meta">{{ 'desktop_brand.original' | t }} · {{ br_count_n | escape | replace_first: br_count_s, br_count_b }}<span data-br-from></span>{% if settings.enable_free_shipping %} · {{ 'desktop_brand.free_shipping' | t }}{% endif %}</p>
   </div>
-  <div class="br-pills" data-br-pills></div>
+  {%- comment -%} Pastilles de catégories (Vedi tutto, Felpe, T-shirt…) cachées pour le moment (demande du 01/12/2026) :
+    retirer « hidden » ici et plus bas pour les remettre. {%- endcomment -%}
+  <div class="br-pills" data-br-pills hidden></div>
 
   <main class="br-wrap">
     {%- comment -%} « Sélections » : mosaïque de 4 grandes photos (une catégorie, « Promos », « Meilleures ventes », une autre
@@ -397,7 +399,7 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
     <button class="br-sicon" type="button" data-br-goto-search aria-label="{{ 'desktop_brand.search' | t }}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
-    <div class="br-pills br-pills--sticky" data-br-pills></div>
+    <div class="br-pills br-pills--sticky" data-br-pills hidden></div>
   </div>
 
   {%- comment -%} Panneau de la marque {%- endcomment -%}

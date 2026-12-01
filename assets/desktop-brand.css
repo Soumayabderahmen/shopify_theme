@@ -612,3 +612,6 @@ html.br-modal-open { overflow: hidden; }
   #root .br .mshein-card__img img.br-img-wait, #root .br .br-tile > img.br-img-wait { opacity: 0; }
   #root .br .mshein-card__img img.br-img-in, #root .br .br-tile > img.br-img-in { animation: br-fade .45s ease backwards; }
 }
+
+/* Pastilles de catégories cachées pour le moment (attribut hidden dans sections/desktop-brand.liquid) : ordinateur et mobile */
+.br-pills[hidden], .br-pills--sticky[hidden] { display: none !important; }
