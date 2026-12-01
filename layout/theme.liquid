@@ -403,7 +403,8 @@
       # 404 : sa propre page complète sur toutes les tailles (sections/main-404.liquid), sans cette bannière
       # Articles du blog : sans cette bannière (02/12/2026), l'article et son propre en-tête (photo, titre) d'abord, comme
       # une fiche produit (avant : bannière générique « Inizia lo shopping » qui repoussait l'article d'un écran)
-      assign mhh_page_templates = 'page,list-collections,blog,cart' | split: ','
+      # Blog : sa propre page (sections/blog-listing.liquid, en-tête + articles), sans cette bannière non plus (02/12/2026)
+      assign mhh_page_templates = 'page,list-collections,cart' | split: ','
       if mhh_page_templates contains template.name
         assign mhh_page_kind = template.name
       elsif request.page_type == 'policy'

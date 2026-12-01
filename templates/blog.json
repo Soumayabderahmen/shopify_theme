@@ -51,7 +51,8 @@
         "height_mobile": "xs",
         "spacing_desktop": 50,
         "spacing_mobile": 30
-      }
+      },
+      "disabled": true
     },
     "main-blog": {
       "type": "main-blog",
@@ -64,7 +65,8 @@
         "show_author": true,
         "show_excerpt": false,
         "button_style_post": "primary link"
-      }
+      },
+      "disabled": true
     },
     "1663041206defc7049": {
       "type": "section-blog-posts",
@@ -85,7 +87,8 @@
         "button_style_post": "primary link",
         "spacing_desktop": 50,
         "spacing_mobile": 30
-      }
+      },
+      "disabled": true
     },
     "1663055785f2c7b641": {
       "type": "section-blog-posts",
@@ -106,12 +109,18 @@
         "button_style_post": "primary link",
         "spacing_desktop": 50,
         "spacing_mobile": 30
-      }
+      },
+      "disabled": true
+    },
+    "blog_listing": {
+      "type": "blog-listing",
+      "settings": {}
     }
   },
   "order": [
     "breadcrumbs",
     "1655209702a1c75d2c",
+    "blog_listing",
     "main-blog",
     "1663041206defc7049",
     "1663055785f2c7b641"

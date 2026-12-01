@@ -1,0 +1,217 @@
+{%- comment -%}
+  Page du blog (templates/blog.json, 02/12/2026) — ordinateur et mobile :
+  - en-tête : rubrique, titre (seul H1 de la page), introduction, nombre d'articles ;
+  - thèmes : étiquettes des articles en pastilles (pages « tagged » en noindex, layout/theme.liquid), « SEO »/« guida » masquées ;
+  - page 1 sans filtre : le dernier article en grande carte, puis les autres en grille (3 par ligne, 1 sur mobile) ;
+    chaque carte : photo entière, rubrique (étiquette « eyebrow » du texte), titre H2, résumé, date · temps de lecture ;
+  - pages numérotées avec rel prev/next ;
+  - données Google : Blog (liste des articles de la page) + fil d'Ariane (BreadcrumbList).
+{%- endcomment -%}
+{%- paginate blog.articles by section.settings.per_page -%}
+{%- liquid
+  assign bl_heading = section.settings.heading | default: blog.title
+  assign bl_intro = section.settings.intro
+  assign bl_first_page = true
+  if paginate.current_page > 1
+    assign bl_first_page = false
+  endif
+  assign bl_featured = false
+  if bl_first_page and current_tags == blank and section.settings.feature_first
+    assign bl_featured = true
+  endif
+-%}
+<div class="bl">
+  <header class="bl__hd">
+    <p class="bl__eb">{{ section.settings.eyebrow | default: shop.name }}</p>
+    <h1 class="bl__h">{%- if current_tags -%}{{ bl_heading }}: {{ current_tags | join: ', ' | capitalize }}{%- else -%}{{ bl_heading }}{%- endif -%}</h1>
+    {%- if bl_intro != blank and current_tags == blank -%}<div class="bl__intro">{{ bl_intro }}</div>{%- endif -%}
+    <p class="bl__count">{{ blog.articles_count }} {{ section.settings.count_label }}</p>
+  </header>
+
+  {%- liquid
+    assign bl_tags = ''
+    for tag in blog.all_tags
+      assign tag_low = tag | downcase
+      if tag_low == 'seo' or tag_low == 'guida' or tag_low == 'consigli di stile'
+        continue
+      endif
+      assign bl_tags = bl_tags | append: tag | append: '|'
+    endfor
+    assign bl_tags = bl_tags | split: '|'
+  -%}
+  {%- if section.settings.show_tags and bl_tags.size > 0 -%}
+    <nav class="bl__tags" aria-label="{{ 'blog.tags' | t }}">
+      <a class="bl__tag{% if current_tags == blank %} is-on{% endif %}" href="{{ blog.url }}">{{ section.settings.all_label }}</a>
+      {%- for tag in bl_tags limit: section.settings.tags_limit -%}
+        <a class="bl__tag{% if current_tags contains tag %} is-on{% endif %}" href="{{ blog.url }}/tagged/{{ tag | handle }}">{{ tag | capitalize | escape }}</a>
+      {%- endfor -%}
+    </nav>
+  {%- endif -%}
+
+  {%- if blog.articles.size == 0 -%}
+    <p class="bl__none">{{ section.settings.empty_label }}</p>
+  {%- else -%}
+    <ul class="bl__grid{% if bl_featured %} has-featured{% endif %}">
+      {%- for article in blog.articles -%}
+        {%- liquid
+          assign bl_eb = ''
+          if article.content contains 'class="eyebrow"'
+            assign bl_eb = article.content | split: 'class="eyebrow">' | slice: 1, 1 | first | split: '</p>' | first | strip_html | strip
+          endif
+          assign bl_words = article.content | strip_html | split: ' ' | size
+          assign bl_min = bl_words | divided_by: 200 | at_least: 1
+          assign bl_big = false
+          if bl_featured and forloop.first
+            assign bl_big = true
+          endif
+          assign bl_lazy = true
+          if forloop.index <= 2
+            assign bl_lazy = false
+          endif
+        -%}
+        <li class="bl__card{% if bl_big %} bl__card--big{% endif %}">
+          <a class="bl__img" href="{{ article.url }}" tabindex="-1" aria-hidden="true">
+            {%- if article.image -%}
+              {%- if bl_big -%}
+                {{ article.image | image_url: width: 1200 | image_tag: widths: '480, 720, 960, 1200', sizes: '(max-width: 760px) 100vw, 55vw', loading: 'eager', fetchpriority: 'high', alt: article.image.alt | default: article.title }}
+              {%- elsif bl_lazy -%}
+                {{ article.image | image_url: width: 720 | image_tag: widths: '360, 540, 720', sizes: '(max-width: 760px) 100vw, 33vw', loading: 'lazy', decoding: 'async', alt: article.image.alt | default: article.title }}
+              {%- else -%}
+                {{ article.image | image_url: width: 720 | image_tag: widths: '360, 540, 720', sizes: '(max-width: 760px) 100vw, 33vw', alt: article.image.alt | default: article.title }}
+              {%- endif -%}
+            {%- endif -%}
+          </a>
+          <div class="bl__txt">
+            {%- if bl_eb != '' -%}<p class="bl__ceb">{{ bl_eb | escape }}</p>{%- endif -%}
+            <h2 class="bl__ch"><a href="{{ article.url }}">{{ article.title | escape }}</a></h2>
+            {%- if article.excerpt != blank -%}<p class="bl__ex">{{ article.excerpt | strip_html | strip | truncate: 180 }}</p>{%- endif -%}
+            <p class="bl__meta">{{ article.published_at | time_tag: format: 'date' }}<span aria-hidden="true">·</span><span>{{ 'blog.reading_time' | t: count: bl_min, minutes: bl_min }}</span></p>
+            {%- if bl_big -%}<a class="bl__more" href="{{ article.url }}">{{ 'general.read_more.read_more' | t }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>{%- endif -%}
+          </div>
+        </li>
+      {%- endfor -%}
+    </ul>
+  {%- endif -%}
+
+  {%- if paginate.pages > 1 -%}
+    <nav class="bl__pager" aria-label="{{ section.settings.pages_label }}">
+      {%- if paginate.previous -%}<a class="bl__pg bl__pg--nav" href="{{ paginate.previous.url }}" rel="prev" aria-label="{{ 'general.accessibility.previous' | t }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></a>{%- endif -%}
+      {%- for part in paginate.parts -%}
+        {%- if part.is_link -%}<a class="bl__pg" href="{{ part.url }}">{{ part.title }}</a>
+        {%- elsif part.title == paginate.current_page -%}<span class="bl__pg is-on" aria-current="page">{{ part.title }}</span>
+        {%- else -%}<span class="bl__pg bl__pg--gap">{{ part.title }}</span>{%- endif -%}
+      {%- endfor -%}
+      {%- if paginate.next -%}<a class="bl__pg bl__pg--nav" href="{{ paginate.next.url }}" rel="next" aria-label="{{ 'general.accessibility.next' | t }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>{%- endif -%}
+    </nav>
+  {%- endif -%}
+</div>
+
+{%- comment -%} Données Google : le blog et les articles de cette page, fil d'Ariane Accueil > Blog {%- endcomment -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Blog",
+      "@id": {{ shop.url | append: blog.url | append: '#blog' | json }},
+      "url": {{ shop.url | append: blog.url | json }},
+      "name": {{ bl_heading | json }},
+      {%- if bl_intro != blank -%}"description": {{ bl_intro | strip_html | strip | json }},{%- endif -%}
+      "inLanguage": {{ request.locale.iso_code | json }},
+      "publisher": { "@id": {{ shop.url | append: '/#organization' | json }} },
+      "blogPost": [
+        {%- for article in blog.articles -%}
+          {
+            "@type": "BlogPosting",
+            "headline": {{ article.title | truncate: 110 | json }},
+            "url": {{ shop.url | append: article.url | json }},
+            "datePublished": {{ article.published_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
+            {%- if article.image -%}"image": {{ article.image | image_url: width: 1200 | prepend: 'https:' | json }},{%- endif -%}
+            "author": { "@type": "Person", "name": {{ article.author | default: shop.name | json }} }
+          }{%- unless forloop.last -%},{%- endunless -%}
+        {%- endfor -%}
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": {{ shop.url | append: routes.root_url | json }} },
+        { "@type": "ListItem", "position": 2, "name": {{ blog.title | json }}, "item": {{ shop.url | append: blog.url | json }} }
+      ]
+    }
+  ]
+}
+</script>
+{%- endpaginate -%}
+
+<style>
+  .bl { max-width: 1200px; margin: 0 auto; padding: 8px 24px 56px; }
+  .bl__hd { max-width: 760px; margin: 18px 0 26px; }
+  .bl__eb { margin: 0 0 10px; color: #6b5cf0; font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  #root .bl__h { margin: 0 0 14px; color: #16123f; font-size: clamp(30px, 3.6vw, 48px); font-weight: 800; line-height: 1.1; letter-spacing: -.02em; }
+  .bl__intro, .bl__intro p { margin: 0; color: #4a4860; font-size: 18px; line-height: 1.6; }
+  .bl__count { margin: 12px 0 0; color: #75738a; font-size: 14px; }
+  .bl__tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 30px; }
+  .bl__tag { padding: 7px 15px; color: #16123f; font-size: 14px; font-weight: 600; text-decoration: none; background: #f4f3f8; border-radius: 999px; transition: background .2s; }
+  .bl__tag:hover { background: #e9e6fb; }
+  .bl__tag.is-on { color: #fff; background: #16123f; }
+  .bl__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 28px; margin: 0; padding: 0; list-style: none; }
+  .bl__card { display: flex; flex-direction: column; margin: 0; padding: 0; }
+  .bl__img { display: block; overflow: hidden; aspect-ratio: 4 / 3; background: #f4f3f8; border-radius: 20px; }
+  .bl__img img { display: block; width: 100%; height: 100%; object-fit: contain; transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+  .bl__card:hover .bl__img img { transform: scale(1.04); }
+  .bl__txt { padding-top: 14px; }
+  .bl__ceb { margin: 0 0 6px; color: #6b5cf0; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  #root .bl__ch { margin: 0 0 8px; font-size: 20px; font-weight: 800; line-height: 1.3; letter-spacing: -.01em; }
+  .bl__ch a { color: #16123f; text-decoration: none; }
+  .bl__ch a:hover { text-decoration: underline; }
+  .bl__ex { display: -webkit-box; margin: 0 0 10px; overflow: hidden; color: #4a4860; font-size: 15px; line-height: 1.55; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+  .bl__meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; color: #75738a; font-size: 13px; }
+  .bl__card--big { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 40px; align-items: center; margin-bottom: 8px; }
+  .bl__card--big .bl__img { aspect-ratio: 16 / 11; border-radius: 26px; }
+  .bl__card--big .bl__txt { padding: 0; }
+  #root .bl__card--big .bl__ch { font-size: clamp(26px, 2.6vw, 36px); line-height: 1.15; }
+  .bl__card--big .bl__ex { font-size: 17px; -webkit-line-clamp: 4; }
+  .bl__more { display: inline-flex; align-items: center; gap: 4px; margin-top: 18px; padding: 12px 22px; color: #fff; font-weight: 700; text-decoration: none; background: #16123f; border-radius: 999px; }
+  .bl__more svg, .bl__pg svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .bl__pager { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 48px 0 0; }
+  .bl__pg { display: inline-grid; place-items: center; min-width: 42px; height: 42px; padding: 0 12px; color: #16123f; font-weight: 700; text-decoration: none; background: #f4f3f8; border-radius: 999px; }
+  .bl__pg.is-on { color: #fff; background: #16123f; }
+  .bl__pg--gap { background: none; }
+  .bl__none { color: #4a4860; }
+  @media (max-width: 1024px) { .bl__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 760px) {
+    .bl { padding: 4px 16px 40px; }
+    .bl__hd { margin: 10px 0 18px; }
+    #root .bl__h { font-size: 30px; }
+    .bl__intro, .bl__intro p { font-size: 16px; }
+    .bl__tags { flex-wrap: nowrap; margin: 0 -16px 22px; padding: 0 16px; overflow-x: auto; scrollbar-width: none; }
+    .bl__tags::-webkit-scrollbar { display: none; }
+    .bl__tag { flex: none; }
+    .bl__grid { grid-template-columns: 1fr; gap: 28px; }
+    .bl__card--big { grid-template-columns: 1fr; gap: 0; }
+    .bl__card--big .bl__img { aspect-ratio: 4 / 3; border-radius: 20px; }
+    .bl__card--big .bl__txt { padding-top: 14px; }
+    #root .bl__card--big .bl__ch { font-size: 24px; }
+    .bl__card--big .bl__ex { font-size: 15px; }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Blog : liste des articles",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Sopratitolo", "default": "Blog Platinumshop" },
+    { "type": "text", "id": "heading", "label": "Titolo (H1)", "default": "Guide di stile, consigli e novità moda" },
+    { "type": "richtext", "id": "intro", "label": "Introduzione", "default": "<p>Come abbinare i capi di stagione, scegliere la taglia giusta e trovare le scarpe perfette: le guide della redazione Platinumshop, con i modelli da provare subito.</p>" },
+    { "type": "checkbox", "id": "feature_first", "label": "Ultimo articolo in grande", "default": true },
+    { "type": "checkbox", "id": "show_tags", "label": "Mostra i temi", "default": true },
+    { "type": "range", "id": "tags_limit", "label": "Numero di temi", "min": 4, "max": 20, "step": 1, "default": 10 },
+    { "type": "text", "id": "all_label", "label": "Etichetta « Tutti »", "default": "Tutti" },
+    { "type": "range", "id": "per_page", "label": "Articoli per pagina", "min": 7, "max": 31, "step": 3, "default": 13 },
+    { "type": "text", "id": "count_label", "label": "Testo dopo il numero di articoli", "default": "articoli" },
+    { "type": "text", "id": "empty_label", "label": "Nessun articolo", "default": "Nessun articolo per questo tema." },
+    { "type": "text", "id": "pages_label", "label": "Etichetta pagine (accessibilità)", "default": "Pagine del blog" }
+  ]
+}
+{% endschema %}
