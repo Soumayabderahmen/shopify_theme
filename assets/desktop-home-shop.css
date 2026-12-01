@@ -696,3 +696,18 @@ html.dhp-modal-open { overflow: hidden; }
   .dhp-pay__ic li[aria-hidden] { display: none; }
   .dhp .dhp-pay__ic { flex-wrap: wrap; width: auto; }
 }
+
+/* « Shop per brand » qu'on fait glisser (assets/brand-band.js, classe is-band) : chaque rangée défile vraiment (doigt,
+   pavé tactile, souris, flèches) ; l'avance automatique est faite par le script, plus par l'animation CSS */
+.dhp-bmq.is-band { touch-action: pan-x pan-y; }
+.dhp-bmq.is-band .dhp-bmq__row { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; cursor: grab; }
+.dhp-bmq.is-band .dhp-bmq__row::-webkit-scrollbar { display: none; }
+.dhp-bmq.is-band .dhp-bmq__track { animation: none; }
+.dhp-bmq.is-band.is-dragging .dhp-bmq__row { cursor: grabbing; }
+.dhp-bmq.is-band.is-dragging .dhp-bmq__tile { pointer-events: none; }
+.dhp-bmq .band-arrow { position: absolute; z-index: 3; top: 50%; display: grid; place-items: center; width: 44px; height: 44px; margin-top: -22px; padding: 0; color: #16123f; background: #fff; border: 0; border-radius: 50%; box-shadow: 0 6px 18px -6px rgb(22 18 63 / 45%); cursor: pointer; opacity: 0; transition: opacity .2s, transform .2s; }
+.dhp-bmq .band-arrow svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.dhp-bmq .band-arrow--prev { left: 10px; }
+.dhp-bmq .band-arrow--next { right: 10px; }
+.dhp-bmq:hover .band-arrow, .dhp-bmq .band-arrow:focus-visible { opacity: 1; }
+.dhp-bmq .band-arrow:hover { transform: scale(1.08); }

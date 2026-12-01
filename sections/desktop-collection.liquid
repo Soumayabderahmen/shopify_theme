@@ -82,6 +82,16 @@
     assign page_title = collection.title
   endif
 
+  # Page « In offerta » (templates/collection.offerte.json, /collections/all?view=offerte, liens « Super saldi » /
+  # « Vedi tutte ») : même page que les autres collections, pastille « In offerta » allumée d'office
+  # (assets/desktop-collection.js : seulement les produits à prix barré, aussi après chaque filtre ou tri)
+  assign is_sale_page = false
+  if template.suffix == 'offerte'
+    assign is_sale_page = true
+    assign name = 'mobile.explore.on_sale' | t
+    assign page_title = name
+  endif
+
   # Place de la collection dans le menu : rayon → sous-lien → sous-sous-lien (premier trouvé)
   assign top_title = ''
   assign top_url = ''
@@ -224,7 +234,7 @@
 </script>
 {%- else -%}
 
-<div class="dcl" data-dcl data-handle="{{ handle }}" data-url="{{ page_url }}" data-top="{{ top_url | split: '?' | first }}" data-title="{{ page_title | escape }} &ndash; {{ shop.name | escape }}" data-added="{{ 'mobile.js.added_to_wishlist' | t | escape }}" data-removed="{{ 'mobile.js.removed_from_wishlist' | t | escape }}" data-preview="{{ 'desktop_home_shop.preview' | t | escape }}">
+<div class="dcl" data-dcl{% if is_sale_page %} data-dcl-sale-page{% endif %} data-handle="{{ handle }}" data-url="{{ page_url }}" data-top="{{ top_url | split: '?' | first }}" data-title="{{ page_title | escape }} &ndash; {{ shop.name | escape }}" data-added="{{ 'mobile.js.added_to_wishlist' | t | escape }}" data-removed="{{ 'mobile.js.removed_from_wishlist' | t | escape }}" data-preview="{{ 'desktop_home_shop.preview' | t | escape }}">
   {%- comment -%} Pleine largeur dès le premier affichage (même calcul que assets/desktop-collection.js au redimensionnement). {%- endcomment -%}
   <script>
     (function (root) {
@@ -586,7 +596,7 @@
         {%- comment -%} Rangée de filtres centrée (comme shop.com), collée sous l'en-tête pendant le défilement {%- endcomment -%}
         <div class="cpf">
           <button type="button" class="cpf__pill cpf__pill--ico{% if active_count > 0 %} is-on{% endif %}" data-cpd-open aria-label="{{ 'desktop_collection.all_filters' | t | escape }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><i data-cpf-total hidden></i></button>
-          <button type="button" class="cpf__pill" data-dcl-sale-chip>{{ 'mobile.explore.on_sale' | t }}</button>
+          <button type="button" class="cpf__pill{% if is_sale_page %} is-on{% endif %}" data-dcl-sale-chip>{{ 'mobile.explore.on_sale' | t }}</button>
           {%- if under_filter -%}
             {%- assign under_on = false -%}
             {%- if under_filter.max_value.value == under_cents and under_filter.min_value.value == nil -%}{%- assign under_on = true -%}{%- endif -%}
@@ -686,7 +696,7 @@
           {%- endcapture -%}
         {%- endpaginate -%}
         {%- endif -%}
-        <ul class="cl__grid" data-dcl-grid>{{ grid_cards }}</ul>
+        <ul class="cl__grid{% if is_sale_page %} is-loading{% endif %}" data-dcl-grid>{{ grid_cards }}</ul>
         {%- if grid_count == 0 -%}
           <p class="cl__none">{{ 'desktop_collection.none' | t }} {%- if active_count > 0 -%} <button type="button" data-dcl-clear>{{ 'desktop_collection.clear' | t }}</button>{%- endif -%}</p>
         {%- endif -%}

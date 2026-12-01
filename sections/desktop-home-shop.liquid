@@ -214,6 +214,7 @@
   </script>
 {%- endif -%}
 {%- if part == 'top' -%}
+<script src="{{ 'brand-band.js' | asset_url }}" defer></script>
 <script src="{{ 'desktop-home-shop.js' | asset_url }}" defer></script>
 <style>
   @media only screen and (max-width: 760px) {
@@ -762,7 +763,7 @@
       {%- endfor -%}
       {%- assign bmq_copy_a = bmq_row_a | replace: '<a class="dhp-brand dhp-bmq__tile"', '<a tabindex="-1" aria-hidden="true" class="dhp-brand dhp-bmq__tile"' -%}
       {%- assign bmq_copy_b = bmq_row_b | replace: '<a class="dhp-brand dhp-bmq__tile"', '<a tabindex="-1" aria-hidden="true" class="dhp-brand dhp-bmq__tile"' -%}
-      <div class="dhp-bmq" id="dhp-brands" data-dhp-bmq data-search-url="{{ routes.search_url }}" data-brands-url="{{ 'mobile-brands.json' | asset_url }}" data-count-tpl="{{ 'desktop_collection.count.other' | t: count: '__N__' | escape }}" data-count-one="{{ 'desktop_collection.count.one' | t: count: 1 | escape }}">
+      <div class="dhp-bmq" id="dhp-brands" data-dhp-bmq data-prev="{{ 'desktop_brand.prev_brands' | t | escape }}" data-next="{{ 'desktop_brand.next_brands' | t | escape }}" data-search-url="{{ routes.search_url }}" data-brands-url="{{ 'mobile-brands.json' | asset_url }}" data-count-tpl="{{ 'desktop_collection.count.other' | t: count: '__N__' | escape }}" data-count-one="{{ 'desktop_collection.count.one' | t: count: 1 | escape }}">
         <div class="dhp-bmq__row"><div class="dhp-bmq__track">{{ bmq_row_a }}{{ bmq_copy_a }}</div></div>
         <div class="dhp-bmq__row dhp-bmq__row--rev"><div class="dhp-bmq__track">{{ bmq_row_b }}{{ bmq_copy_b }}</div></div>
       </div>

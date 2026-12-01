@@ -1275,6 +1275,8 @@
     var box = scope.querySelector('[data-dhp-bmq]:not([data-bmq-ready])');
     if (!box) return;
     box.setAttribute('data-bmq-ready', '');
+    // Rangées qu'on fait glisser (doigt, pavé tactile, souris, flèches) et qui avancent seules (assets/brand-band.js)
+    if (window.brandBand) window.brandBand(box, { row: '.dhp-bmq__row', track: '.dhp-bmq__track', speed: 70, arrows: true, prevLabel: box.getAttribute('data-prev'), nextLabel: box.getAttribute('data-next') });
     var setSpeed = function () {
       box.querySelectorAll('.dhp-bmq__track').forEach(function (track) {
         var half = track.scrollWidth / 2;

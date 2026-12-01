@@ -304,7 +304,21 @@
     }
     return params;
   };
-  var urlWith = function (params) { var query = params.toString(); return location.pathname + (query ? '?' + query : ''); };
+  // Page « In offerta » (templates/collection.offerte.json, /collections/all?view=offerte) : l'adresse garde view=offerte
+  var salePage = function () { return Boolean(root && root.hasAttribute('data-dcl-sale-page')); };
+  var urlWith = function (params) {
+    if (salePage()) { params = new URLSearchParams(params); params.set('view', 'offerte'); }
+    var query = params.toString();
+    return location.pathname + (query ? '?' + query : '');
+  };
+  // … et montre seulement les produits en promotion (pastille « In offerta » allumée d'office, après chaque filtre/tri)
+  var saleStart = function () {
+    if (!salePage()) return;
+    current.saleOn = true;
+    var chip = root.querySelector('[data-dcl-sale-chip]');
+    if (chip) chip.classList.add('is-on');
+    loadSale(current, false);
+  };
   var clearedParams = function () {
     var params = new URLSearchParams();
     paramsNow().forEach(function (value, key) { if (key.indexOf('filter.') !== 0) params.append(key, value); });
@@ -355,6 +369,8 @@
     // s'afficherait sans en-tête ni pied de page)
     target.searchParams.delete('view');
     var sameCollection = handleOf(target.pathname) === root.getAttribute('data-handle');
+    // Page « In offerta » : tri, filtres et pages gardent view=offerte (sinon rechargée, elle redevenait « Tutti i prodotti »)
+    if (salePage() && sameCollection) target.searchParams.set('view', 'offerte');
     var token = ++navToken;
     drawer(false);
     closePops();
@@ -373,6 +389,7 @@
         });
         current.saleOn = false;
         afterContent();
+        saleStart();
         var list = root.querySelector('.cl__layout');
         var top = list.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dh-h')) || 126) - 70;
         // Lien du haut de page (bannières « Più venduti », « Appena arrivati », « Tutto sotto… », rails) : la page
@@ -567,6 +584,19 @@
       if (sort) {
         var sortParams = paramsNow();
         sortParams.set('sort_by', sort.getAttribute('data-s'));
+        // Page « In offerta » : seulement la liste des promotions est relue (48 produits à la fois). La page entière
+        // de tout le catalogue triée par prix dépasse le temps de Shopify (erreur 500 après ~10 s).
+        if (salePage() && current.saleOn) {
+          var sortMenu = root.querySelector('[data-dcl-sort-menu]');
+          sortMenu.hidden = true;
+          root.querySelector('[data-dcl-sort-btn]').setAttribute('aria-expanded', 'false');
+          sortMenu.querySelectorAll('[data-s]').forEach(function (item) { item.classList.toggle('is-on', item === sort); });
+          var label = root.querySelector('[data-dcl-sort-btn] b');
+          if (label) label.textContent = sort.textContent;
+          history.pushState({ dcl: true }, '', urlWith(sortParams));
+          loadSale(current, false);
+          return;
+        }
         navigate(urlWith(sortParams));
         return;
       }
@@ -609,6 +639,7 @@
     setFullWidth();
     bindRoot();
     afterContent();
+    saleStart();
     startHero();
     markHeader();
     if ('requestIdleCallback' in window) window.requestIdleCallback(loadRails, { timeout: 2500 }); else setTimeout(loadRails, 600);

@@ -547,10 +547,14 @@
             <div class="mhb__row"><div class="mhb__track">{{ mhb_row_a }}{{ mhb_copy_a }}</div></div>
             <div class="mhb__row mhb__row--rev"><div class="mhb__track">{{ mhb_row_b }}{{ mhb_copy_b }}</div></div>
           </div>
+          <script src="{{ 'brand-band.js' | asset_url }}" defer></script>
           <script>
             (function () {
-              var box = document.currentScript.previousElementSibling;
+              var box = document.currentScript.previousElementSibling.previousElementSibling;
               var tracks = box.querySelectorAll('.mhb__track');
+              // Rangées qu'on fait glisser au doigt, avec l'élan du téléphone, et qui avancent seules (assets/brand-band.js)
+              var startBand = function () { if (window.brandBand) window.brandBand(box, { row: '.mhb__row', track: '.mhb__track', speed: 45 }); };
+              if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startBand); else startBand();
               var tpl = box.getAttribute('data-count-tpl') || '__N__';
               var one = box.getAttribute('data-count-one');
               var countText = function (n) { return Number(n) === 1 && one ? one : tpl.replace('__N__', n); };

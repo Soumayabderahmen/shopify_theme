@@ -1084,3 +1084,15 @@ body.template-index #root .mshein-feed__tabs button.is-on {
   .mhb__row { overflow-x: auto; scrollbar-width: none; }
   .mhb__track { animation: none; padding: 0 14px; }
 }
+
+/* « Shop per brand » qu'on fait glisser au doigt (assets/brand-band.js, classe is-band) : chaque rangée défile vraiment,
+   avec l'élan du téléphone ; l'avance automatique est faite par le script. Cartes plus petites : plus de marques à l'écran. */
+.mhb__mq.is-band { touch-action: pan-x pan-y; }
+.mhb__mq.is-band .mhb__row { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.mhb__mq.is-band .mhb__row::-webkit-scrollbar { display: none; }
+.mhb__mq.is-band .mhb__track { animation: none; gap: 8px; }
+.mhb__mq.is-band { gap: 8px; }
+#root .mhb__mq.is-band .mhb__tile { width: 150px; height: 96px; border-radius: 14px; }
+.mhb__mq.is-band .mhb__txt { left: 10px; right: 8px; bottom: 8px; }
+.mhb__mq.is-band .mhb__txt strong { font-size: 14px; }
+.mhb__mq.is-band .mhb__txt small { font-size: 11px; }
