@@ -1016,6 +1016,9 @@
     if (home.tiles) home.tiles.hidden = !visible && !(keepTiles && !coll);
     if (home.mods) home.mods.hidden = !visible;
     home.feed.hidden = !visible;
+    // Section « Dal nostro blog » (sections/home-blog.liquid) : cachée avec l'accueil quand un rayon est ouvert
+    var blogSection = sectionOf(document.querySelector('[data-home-blog]'));
+    if (blogSection && !coll) blogSection.hidden = !visible;
   };
   // keepHero : bannière déjà affichée pour ce rayon (préparée), gardée telle quelle (pas de saut d'image).
   var clearSlots = function (keepHero) {

@@ -1,0 +1,76 @@
+{%- comment -%}
+  Accueil (ordinateur et mobile) : « Dal nostro blog », les 3 derniers articles du blog choisi (par défaut « notizie »),
+  photo, date, titre et lien. Pour le référencement : l'accueil (page la plus forte du site) fait un lien vers chaque
+  nouvel article, Google les trouve et les indexe vite. Se met à jour tout seul à chaque nouvel article.
+  Ordinateur : 3 cartes par ligne, en bas de l'accueil. Mobile : cartes qui défilent à l'horizontale, avant le flux de
+  produits ; cachée quand un onglet de rayon est ouvert (assets/mobile-home-tabs.js, [data-home-blog]).
+{%- endcomment -%}
+{%- liquid
+  assign hb_blog = section.settings.blog
+  if hb_blog == blank
+    assign hb_blog = blogs['notizie']
+  endif
+  assign hb_title = section.settings.title | default: 'Dal nostro blog'
+-%}
+{%- if hb_blog != blank and hb_blog.articles_count > 0 -%}
+<section class="hb" data-home-blog aria-labelledby="hb-title-{{ section.id }}">
+  <div class="hb__hd">
+    <h2 class="hb__title" id="hb-title-{{ section.id }}">{{ hb_title | escape }}</h2>
+    <a class="hb__all" href="{{ hb_blog.url }}">{{ 'mobile.home.see_all' | t }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+  </div>
+  <ul class="hb__list">
+    {%- for article in hb_blog.articles limit: 3 -%}
+      <li class="hb__card">
+        <a class="hb__img" href="{{ article.url }}" tabindex="-1" aria-hidden="true">
+          {%- if article.image -%}
+            {{ article.image | image_url: width: 640 | image_tag: loading: 'lazy', decoding: 'async', widths: '320, 480, 640', sizes: '(max-width: 760px) 72vw, 33vw', alt: article.image.alt | default: article.title }}
+          {%- endif -%}
+        </a>
+        <p class="hb__meta"><time datetime="{{ article.published_at | date: '%Y-%m-%d' }}">{{ article.published_at | date: format: 'date' }}</time></p>
+        <h3 class="hb__h"><a href="{{ article.url }}">{{ article.title | escape }}</a></h3>
+        <a class="hb__more" href="{{ article.url }}" aria-hidden="true" tabindex="-1">{{ 'general.read_more.read_more' | t }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+      </li>
+    {%- endfor -%}
+  </ul>
+</section>
+<style>
+  .hb { max-width: 1440px; margin: 56px auto 40px; padding: 0 28px; }
+  .hb__hd { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 0 0 18px; }
+  #root .hb__title { margin: 0; color: #16123f; font-size: 30px; font-weight: 800; letter-spacing: -.01em; }
+  .hb__all { display: inline-flex; align-items: center; gap: 4px; color: #4b3fd6; font-weight: 700; font-size: 15px; text-decoration: none; }
+  .hb__all svg, .hb__more svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .hb__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 0; list-style: none; }
+  .hb__card { margin: 0; padding: 0; }
+  .hb__img { display: block; aspect-ratio: 4 / 3; overflow: hidden; background: #f2f1ee; border-radius: 18px; }
+  .hb__img img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+  .hb__card:hover .hb__img img { transform: scale(1.04); }
+  .hb__meta { margin: 12px 0 4px; color: #75738a; font-size: 13px; }
+  #root .hb__h { margin: 0 0 8px; font-size: 18px; font-weight: 700; line-height: 1.35; }
+  .hb__h a { color: #16123f; text-decoration: none; }
+  .hb__h a:hover { text-decoration: underline; }
+  .hb__more { display: inline-flex; align-items: center; gap: 2px; color: #4b3fd6; font-weight: 700; font-size: 14px; text-decoration: none; }
+  @media (max-width: 760px) {
+    .hb { margin: 24px 0 16px; padding: 0; }
+    .hb__hd { padding: 0 14px; margin-bottom: 10px; }
+    #root .hb__title { font-size: 20px; }
+    .hb__all { font-size: 14px; }
+    .hb__list { display: flex; gap: 10px; padding: 0 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 14px; scrollbar-width: none; }
+    .hb__list::-webkit-scrollbar { display: none; }
+    .hb__card { flex: none; width: 72vw; max-width: 300px; scroll-snap-align: start; }
+    .hb__img { border-radius: 14px; }
+    #root .hb__h { font-size: 15px; }
+    .hb__more { font-size: 13px; }
+  }
+</style>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Accueil : blog",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Titolo", "default": "Dal nostro blog" },
+    { "type": "blog", "id": "blog", "label": "Blog" }
+  ],
+  "presets": [{ "name": "Accueil : blog" }]
+}
+{% endschema %}

@@ -317,6 +317,13 @@
         "part": "top",
         "menu": "main-menu"
       }
+    },
+    "home_blog": {
+      "type": "home-blog",
+      "settings": {
+        "title": "Dal nostro blog",
+        "blog": "notizie"
+      }
     }
   },
   "order": [
@@ -327,6 +334,7 @@
     "section_category_tiles_home",
     "section_coupons_home",
     "mshein_modules",
+    "home_blog",
     "78836e0a-6131-4f01-afff-dbdd186d0914",
     "mshein_feed",
     "165346832322a4db6f"
