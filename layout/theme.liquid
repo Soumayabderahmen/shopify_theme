@@ -111,7 +111,7 @@
       if template.suffix == 'brand'
         if template.name == 'search'
           assign theme_brand_terms = search.terms | replace: '&quot;', '"' | replace: '&#34;', '"' | strip
-          if theme_brand_terms contains 'title:"'
+          if theme_brand_terms contains 'vendor:"' or theme_brand_terms contains 'title:"'
             assign theme_brand_name = theme_brand_terms | split: '"' | slice: 1, 1 | first
           else
             assign theme_brand_name = theme_brand_terms | remove: 'title:'

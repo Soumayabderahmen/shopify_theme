@@ -38,6 +38,8 @@
     var countText = function (n) { return n === 1 ? t('products_one', '1 prodotto') : t('products_count', '__N__ prodotti').replace('__N__', n); };
     // Recherche dans la marque limitée aux titres : title:"Marque" title:mot … (sinon la recherche ramène d'autres produits)
     var brandTerm = root.getAttribute('data-br-term') || brand;
+    // Page d'un fournisseur multimarque (Sportiamo…) : recherche par fournisseur (vendor:"Nom"), ses titres disent « Nike… »
+    var brandField = root.getAttribute('data-br-field') === 'vendor' ? 'vendor' : 'title';
     var brandSearch = function (term) {
       // Mot d'une catégorie connue (liste CATALOG / GENDER plus bas) : la même recherche que sa pastille, avec ses
       // synonymes (« felpa » = felpa OR hoodie OR sweatshirt) ; avant, « felpa » seul ne trouvait pas les titres anglais
@@ -47,7 +49,7 @@
         var known = CATALOG.concat(GENDER).filter(function (entry) { return entry[1].test(low); })[0];
         return known ? known[2] : 'title:' + w;
       });
-      return searchUrl + '?q=' + encodeURIComponent(['title:"' + brandTerm + '"'].concat(words).join(' ')) + '&type=product&view=brand';
+      return searchUrl + '?q=' + encodeURIComponent([brandField + ':"' + brandTerm + '"'].concat(words).join(' ')) + '&type=product&view=brand';
     };
     var cards = function () {
       return [].slice.call(grid.querySelectorAll('.mshein-card')).map(function (card) {
@@ -103,7 +105,7 @@
     // Liste de catégories connues (titres en italien ou en anglais), retenues si au moins 2 produits de la page en font
     // partie ; complétées par les expressions fréquentes des titres. Lien : recherche de la marque + la catégorie.
     var brandQuery = function (extra) {
-      return searchUrl + '?q=' + encodeURIComponent('title:"' + brandTerm + '" ' + extra) + '&type=product&view=brand';
+      return searchUrl + '?q=' + encodeURIComponent(brandField + ':"' + brandTerm + '" ' + extra) + '&type=product&view=brand';
     };
     var CATALOG = [
       ['Air Max Plus TN', /air max plus|\btn\b/, 'title:"air max plus"'],

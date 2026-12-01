@@ -17,10 +17,16 @@
     render 'country-flag-emoji'
   endcapture
 
+  assign br_field = 'title'
   if template.name == 'search'
     # Recherche de la marque : title:"Marque" puis, pour une catégorie, title:mot … (assets/desktop-brand.js)
     assign br_terms = search.terms | replace: '&quot;', '"' | replace: '&#34;', '"' | strip
-    if br_terms contains 'title:"'
+    # Fournisseur multimarque (Sportiamo, Trendsi…) : vendor:"Nom" (pastilles de sa page fournisseur), ses titres ne
+    # contiennent pas son nom
+    if br_terms contains 'vendor:"'
+      assign br_field = 'vendor'
+      assign br_name = br_terms | split: '"' | slice: 1, 1 | first
+    elsif br_terms contains 'title:"'
       assign br_name = br_terms | split: '"' | slice: 1, 1 | first
     else
       assign br_name = br_terms | remove: 'title:'
@@ -33,6 +39,9 @@
     # « Vedi tutto » : toute la marque (sans le mot de la catégorie)
     assign br_q = 'title:"' | append: br_term | append: '"' | url_encode
     assign br_base = routes.search_url | append: '?q=' | append: br_q | append: '&type=product&view=brand'
+    if br_field == 'vendor'
+      assign br_base = br_term | url_for_vendor | append: '&view=brand'
+    endif
     assign br_cover = ''
     # Marque cherchée dans les titres sans aucun produit (ex. « AMII Clothing », nom du fournisseur alors que les titres
     # disent « Amii ») : sa collection du même nom si elle a des produits, sinon sa page fournisseur ; la page vide
@@ -102,7 +111,14 @@
     assign br_filters = collection.filters
     assign br_sorts = collection.sort_options
     assign br_sort = collection.sort_by | default: collection.default_sort_by
-    assign br_base = collection.url | append: '?view=brand'
+    # Page fournisseur (/collections/vendors?q=Sportiamo) : l'adresse a déjà un « ? » ; avant, « ?view=brand » était
+    # collé dans la recherche (q=Sportiamo?view=brand : 0 produit, compteur et titre cassés).
+    if collection.url contains '?'
+      assign br_field = 'vendor'
+      assign br_base = collection.url | append: '&view=brand'
+    else
+      assign br_base = collection.url | append: '?view=brand'
+    endif
     assign br_cover = ''
     if collection.image
       assign br_cover = collection.image | image_url: width: 1800
@@ -181,7 +197,7 @@
     assign br_title = br_title | append: ' – ' | append: shop.name
   endunless
 -%}
-<div class="br" data-br-title="{{ br_title | strip | escape }}" style="--brand: {{ br_theme[0] }}; --brand-2: {{ br_theme[1] }}; --accent: {{ br_theme[2] }}; --photo: url('{{ br_cover }}');" data-br data-br-name="{{ br_name | escape }}" data-br-term="{{ br_term | escape }}"  data-br-base="{{ br_base }}" data-br-search="{{ routes.search_url }}" data-br-root="{{ routes.root_url }}" data-br-currency="{{ cart.currency.symbol }}" data-br-brands="{{ 'mobile-brands.json' | asset_url }}" data-br-best="{{ br_best_url }}" data-added="{{ 'mobile.js.added_to_wishlist' | t }}" data-removed="{{ 'mobile.js.removed_from_wishlist' | t }}">
+<div class="br" data-br-title="{{ br_title | strip | escape }}" style="--brand: {{ br_theme[0] }}; --brand-2: {{ br_theme[1] }}; --accent: {{ br_theme[2] }}; --photo: url('{{ br_cover }}');" data-br data-br-name="{{ br_name | escape }}" data-br-term="{{ br_term | escape }}" data-br-field="{{ br_field }}"  data-br-base="{{ br_base }}" data-br-search="{{ routes.search_url }}" data-br-root="{{ routes.root_url }}" data-br-currency="{{ cart.currency.symbol }}" data-br-brands="{{ 'mobile-brands.json' | asset_url }}" data-br-best="{{ br_best_url }}" data-added="{{ 'mobile.js.added_to_wishlist' | t }}" data-removed="{{ 'mobile.js.removed_from_wishlist' | t }}">
   <div class="br-bg" aria-hidden="true"></div>
 
   {%- comment -%} Haut : logo ☰ (panneau) et recherche dans la marque {%- endcomment -%}
