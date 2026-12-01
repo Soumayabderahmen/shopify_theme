@@ -179,6 +179,10 @@
           assign theme_meta_desc = theme_meta_desc | append: ' | ' | append: shop.name | truncate: 160, '…'
         endif
       endif
+      # Article du blog sans description SEO : son résumé (avant : le début du texte, étiquette collée « ScarpeLe sneakers… »)
+      if request.page_type == 'article' and article.metafields.global.description_tag == blank and article.excerpt != blank
+        assign theme_meta_desc = article.excerpt | strip_html | strip_newlines | strip | truncate: 160, '…'
+      endif
       # Collection ou page sans description (Google inventerait le texte) : phrase courte et vraie, dans la langue du
       # visiteur (collection : nom + nombre de produits ; page : son titre + la description de la boutique).
       if theme_brand_name != blank
@@ -203,6 +207,9 @@
       if template.name == 'cart'
         assign theme_noindex = true
       elsif request.page_type == 'page' and page.handle == 'wishlist'
+        assign theme_noindex = true
+      elsif request.page_type == 'blog' and current_tags
+        # Blog filtré par étiquette (/blogs/notizie/tagged/…) : listes en double du blog
         assign theme_noindex = true
       elsif template.name == 'search' and template.suffix != 'brand'
         assign theme_noindex = true
@@ -394,7 +401,9 @@
       # transparent dessus : pages, politiques, toutes les collections, blog, articles, 404, panier
       assign mhh_page_kind = ''
       # 404 : sa propre page complète sur toutes les tailles (sections/main-404.liquid), sans cette bannière
-      assign mhh_page_templates = 'page,list-collections,blog,article,cart' | split: ','
+      # Articles du blog : sans cette bannière (02/12/2026), l'article et son propre en-tête (photo, titre) d'abord, comme
+      # une fiche produit (avant : bannière générique « Inizia lo shopping » qui repoussait l'article d'un écran)
+      assign mhh_page_templates = 'page,list-collections,blog,cart' | split: ','
       if mhh_page_templates contains template.name
         assign mhh_page_kind = template.name
       elsif request.page_type == 'policy'

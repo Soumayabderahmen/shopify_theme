@@ -318,8 +318,8 @@
     "share": "Condividere su:",
     "written_by": "di",
     "reading_time": {
-      "one": "{{ minutes }} tempo di lettura minimo",
-      "other": "{{ minutes }} tempo di lettura minimo"
+      "one": "{{ minutes }} min di lettura",
+      "other": "{{ minutes }} min di lettura"
     }
   },
   "cart": {

@@ -85,10 +85,10 @@
     "blogs_row": {
       "type": "section-blog-posts",
       "settings": {
-        "blog": "",
+        "blog": "notizie",
         "number_of_items": 3,
         "text_alignment": "start",
-        "title": "<h1>Blog posts</h1>",
+        "title": "<h2>Potrebbe interessarti anche</h2>",
         "link_text": "View all",
         "link_url": "",
         "show_link": false,

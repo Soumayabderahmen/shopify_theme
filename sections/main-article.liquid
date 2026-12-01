@@ -7,8 +7,15 @@
   else
     assign minutes =  words.size | divided_by: 180
   endif
+  # En-tête d'article avec photo (bloc « title », show_banner) : la photo et le résumé y sont déjà, pas répétés plus bas
+  assign arth_on = false
+  for b in section.blocks
+    if b.type == 'title' and b.settings.show_banner
+      assign arth_on = true
+    endif
+  endfor
 -%}
-<div class="{% if section.settings.compact %}w940 align-center{% endif %} {% if section.settings.big_fontsize %}size-content{% endif %}">
+<div class="art {% if section.settings.compact %}w940 align-center{% endif %} {% if section.settings.big_fontsize %}size-content{% endif %}">
 {%- for block in section.blocks -%}
   {%- case block.type -%}
     {%- when '@app' -%}
@@ -17,49 +24,37 @@
       <div class="module-spacer" style="margin-bottom:{{ block.settings.height }}px;" {{ block.shopify_attributes }}></div>
     {%- when 'title' -%}
       {%- if block.settings.show_banner -%}
-        <div class="
-          m6fr
-          wide
-          mobile-text-center
-        " {{ block.shopify_attributes }}>
-          <article class="palette-{{ block.settings.color_palette }}
-          module-color-palette align-start">
-            <figure>
-              <span class="img-overlay" style="opacity:{{ block.settings.overlay_opacity | divided_by: 100.0 }}"></span>
-              <picture>
-                {%- if article.image -%}
-                  <img
-                    src="{{ article.image | image_url: width: 100, height: 100, width: 1400 }}"
-                    srcset="{% render 'image-srcset', image: article.image %}"
-                    sizes="
-                      100vw
-                    "
-                    width="1400"
-                    height="530"
-                    alt="{{ article.image.alt | default: article.title | escape }}"
-                    loading="{% if section.index > 2 %}lazy{% else %}eager{% endif %}"
-                  >
-                {%- else -%}
-                    {{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg' }}
-                {%- endif -%}
-              </picture>
+        {%- comment -%}
+          En-tête d'article (design 02/12/2026) : à gauche la rubrique (lien vers le blog), le titre (seul H1 de la page), le
+          résumé et « date · auteur · temps de lecture » ; à droite la photo entière (plus recadrée ni recouverte par le
+          titre), chargée en priorité (c'est la plus grande image : LCP). Mobile : photo puis texte.
+        {%- endcomment -%}
+        {%- liquid
+          # Rubrique : l'étiquette de l'article (<p class="eyebrow">Scarpe</p> au début du texte), cachée dans le texte
+          assign arth_tag = ''
+          if article.content contains 'class="eyebrow"'
+            assign arth_tag = article.content | split: 'class="eyebrow">' | slice: 1, 1 | first | split: '</p>' | first | strip_html | strip
+          endif
+        -%}
+        <header class="arth" {{ block.shopify_attributes }}>
+          <div class="arth__txt">
+            <p class="arth__eb"><a href="{{ blog.url }}">{{ blog.title }}</a>{% if arth_tag != '' %}<span aria-hidden="true">·</span><span>{{ arth_tag | escape }}</span>{% endif %}</p>
+            <{{ block.settings.title_size }} class="arth__h">{{ article.title }}</{{ block.settings.title_size }}>
+            {%- if article.excerpt != blank -%}<p class="arth__lead">{{ article.excerpt | strip_html | strip }}</p>{%- endif -%}
+            {%- if block.settings.show_author or block.settings.show_date or block.settings.show_article_reading_time -%}
+              <p class="arth__meta">
+                {%- if block.settings.show_date and article.published_at -%}{{ article.published_at | time_tag: format: 'date' }}{%- endif -%}
+                {%- if block.settings.show_author -%}{%- if block.settings.show_date -%}<span aria-hidden="true">·</span>{%- endif -%}<span>{{ 'blog.written_by' | t }} {{ article.author }}</span>{%- endif -%}
+                {%- if block.settings.show_article_reading_time -%}<span aria-hidden="true">·</span><span>{{ 'blog.reading_time' | t: count: minutes, minutes: minutes }}</span>{%- endif -%}
+              </p>
+            {%- endif -%}
+          </div>
+          {%- if article.image -%}
+            <figure class="arth__img">
+              {{ article.image | image_url: width: 1200 | image_tag: widths: '480, 720, 960, 1200', sizes: '(max-width: 760px) 100vw, 46vw', loading: 'eager', fetchpriority: 'high', alt: article.image.alt | default: article.title }}
             </figure>
-            <div>
-              <{{ block.settings.title_size }}>{{ article.title }}</{{ block.settings.title_size }}>
-              {%- if block.settings.show_author or block.settings.show_date or block.settings.show_article_reading_time -%}
-                <p>
-                  {%- if block.settings.show_date and article.published_at -%}{{ article.published_at | time_tag: format: 'month_day_year' }}{%- endif -%}
-                  {%- if block.settings.show_author and block.settings.show_date -%}, {% endif -%}
-                  {%- if block.settings.show_author -%}{{ 'blog.written_by' | t }} {{ article.author }}{%- endif -%}
-                  {%- if block.settings.show_article_reading_time -%}
-                    {%- if block.settings.show_author or block.settings.show_date -%}, {% endif -%}
-                    {{ 'blog.reading_time' | t: count: minutes, minutes: minutes }}
-                  {%- endif -%}
-                </p>
-              {%- endif -%}
-            </div>
-          </article>
-        </div>
+          {%- endif -%}
+        </header>
       {%- else -%}
         <header {{ block.shopify_attributes }}>
           <{{ block.settings.title_size }}>{{ article.title }}</{{ block.settings.title_size }}>
@@ -76,7 +71,7 @@
         </header>
       {%- endif -%}
     {%- when 'featured_image' -%}
-      {%- if article.image -%}
+      {%- if article.image and arth_on != true -%}
         <figure class="lead" {{ block.shopify_attributes }}>
           <picture>
             <img
@@ -98,7 +93,7 @@
         </figure>
       {%- endif -%}
     {%- when 'excerpt' -%}
-      {%- if article.excerpt -%}
+      {%- if article.excerpt != blank and arth_on != true -%}
         <p {{ block.shopify_attributes }}>{{ article.excerpt | strip_html }}</p>
       {%- endif -%}
     {%- when 'content' -%}
@@ -116,6 +111,7 @@
           assign acl = acl | strip
         endif
       -%}
+      <div class="art-body">
       {%- if acl != blank -%}
         {%- assign acl_parts = article.content | split: '</p>' -%}
         {%- assign acl_done = false -%}
@@ -129,6 +125,7 @@
       {%- else -%}
         {{ article.content }}
       {%- endif -%}
+      </div>
     {%- when 'share_buttons'-%}
       {%- liquid
         assign share_whatsapp = block.settings.share_whatsapp
@@ -147,9 +144,11 @@
       {%- endif -%}
     {%- when 'tags' -%}
       {% if article.tags.size > 0 %}
-        <h2 {{ block.shopify_attributes }}>{{ 'blog.tags' | t }}</h2>
-        <p class="link-btn tags">
+        <p class="art-tags__t" {{ block.shopify_attributes }}>{{ 'blog.tags' | t }}</p>
+        <p class="link-btn tags art-tags">
           {%- for tag in article.tags -%}
+            {%- assign tag_low = tag | downcase -%}
+            {%- if tag_low == 'seo' -%}{%- continue -%}{%- endif -%}
             {%- if current_tags contains tag -%}
               {{ tag | link_to_remove_tag: tag }}
             {%- else -%}
@@ -233,6 +232,49 @@
   {%- endcase -%}
 {%- endfor -%}
 </div>
+
+<style>
+  /* Page article (02/12/2026) : en-tête 2 colonnes, colonne de lecture confortable, titres, listes, liens, encadrés */
+  .art .arth { position: relative; left: 50%; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 48px; align-items: center; width: min(1200px, calc(100vw - 48px)); margin: 18px 0 44px calc(-1 * min(600px, 50vw - 24px)); }
+  .art .arth__eb { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 14px; color: #6b5cf0; font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  .art .arth__eb a { color: inherit; text-decoration: none; }
+  .art .arth__eb a:hover { text-decoration: underline; }
+  #root .art .arth__h { margin: 0 0 16px; color: #16123f; font-size: clamp(30px, 3.4vw, 46px); font-weight: 800; line-height: 1.12; letter-spacing: -.02em; }
+  .art .arth__lead { margin: 0 0 18px; color: #4a4860; font-size: 19px; line-height: 1.6; }
+  .art .arth__meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0; color: #75738a; font-size: 14px; }
+  .art .arth__img { margin: 0; overflow: hidden; background: #f4f3f8; border-radius: 24px; aspect-ratio: 4 / 3.4; }
+  .art .arth__img img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .art .art-body { max-width: 720px; margin: 0 auto; color: #2a2840; font-size: 18px; line-height: 1.75; }
+  .art .art-body > * + * { margin-top: 1.1em; }
+  #root .art .art-body h2 { margin: 2em 0 .6em; color: #16123f; font-size: 27px; font-weight: 800; line-height: 1.25; letter-spacing: -.01em; }
+  #root .art .art-body h3 { margin: 1.6em 0 .4em; color: #16123f; font-size: 20px; font-weight: 700; line-height: 1.35; }
+  .art .art-body p { margin-bottom: 0; }
+  .art .art-body a { color: #4b3fd6; font-weight: 600; text-decoration: underline; text-decoration-color: rgb(75 63 214 / 35%); text-underline-offset: 3px; }
+  .art .art-body a:hover { text-decoration-color: currentColor; }
+  .art .art-body ul, .art .art-body ol { padding-left: 0; list-style: none; }
+  .art .art-body li { position: relative; margin: .45em 0; padding-left: 28px; }
+  .art .art-body ul > li::before { content: ''; position: absolute; top: .62em; left: 6px; width: 9px; height: 9px; background: #6b5cf0; border-radius: 50%; }
+  .art .art-body p.eyebrow { display: none; }
+  .art .art-body p.cta { margin-top: 2em; padding: 20px 24px; color: #16123f; font-weight: 600; background: #f1efff; border-radius: 16px; }
+  .art .art-body img { max-width: 100%; height: auto; border-radius: 16px; }
+  .art .art-tags__t { max-width: 720px; margin: 40px auto 8px; color: #75738a; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  .art .art-tags { max-width: 720px; margin-left: auto; margin-right: auto; }
+  #root .art .art-tags { display: flex; flex-wrap: wrap; gap: 8px; overflow: visible; }
+  #root .art .art-tags a { display: inline-flex; align-items: center; width: auto; height: auto; min-width: 0; min-height: 0; margin: 0; padding: 6px 14px; line-height: 1.3; color: #4b3fd6; font-size: 13px; font-weight: 600; text-decoration: none; background: #f1efff; border: 0; border-radius: 999px; box-shadow: none; }
+  #root .art .art-tags a:hover { background: #e4e0ff; }
+  #root .art .art-tags a::before, #root .art .art-tags a::after { content: none; }
+  .art .l4sc { max-width: 720px; margin-left: auto; margin-right: auto; }
+  .art .l4sc + hr { max-width: 720px; margin-left: auto; margin-right: auto; }
+  @media (max-width: 760px) {
+    .art .arth { left: auto; grid-template-columns: 1fr; gap: 18px; width: auto; margin: 6px 0 28px; }
+    .art .arth__img { order: -1; border-radius: 18px; aspect-ratio: 1 / 1; }
+    #root .art .arth__h { font-size: 28px; }
+    .art .arth__lead { font-size: 16.5px; }
+    .art .art-body { font-size: 16.5px; line-height: 1.7; }
+    #root .art .art-body h2 { font-size: 22px; }
+    #root .art .art-body h3 { font-size: 18px; }
+  }
+</style>
 
 {% schema %}
 {

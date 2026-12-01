@@ -107,13 +107,21 @@
 <ul class="l4ne orientation-landscape {{ width_class }} section-width-{{ section.settings.width }} {% if section.settings.big_first_item %}bf-item{% endif %}">
   {%- liquid
     if blogs[section.settings.blog] != empty
-      for article in blogs[section.settings.blog].articles limit: section.settings.number_of_items
-        if section.index > 1 or forloop.first == false
+      # Sur une page article : l'article ouvert n'est pas proposé à nouveau (« Potrebbe interessarti anche »)
+      assign bp_current = article.id | default: 0
+      assign bp_limit = section.settings.number_of_items | plus: 1
+      assign bp_shown = 0
+      for bp_article in blogs[section.settings.blog].articles limit: bp_limit
+        if bp_article.id == bp_current or bp_shown >= section.settings.number_of_items
+          continue
+        endif
+        assign bp_shown = bp_shown | plus: 1
+        if section.index > 1 or bp_shown > 1
           assign lazyload = true
         else
           assign lazyload = false
         endif
-        render 'article-item', article: article, show_excerpt: section.settings.show_excerpt, show_image: section.settings.show_image, show_date: section.settings.show_date, show_author: section.settings.show_author, button_style: section.settings.button_style_post, lazyload: lazyload, blog_title_size: section.settings.blog_title_size
+        render 'article-item', article: bp_article, show_excerpt: section.settings.show_excerpt, show_image: section.settings.show_image, show_date: section.settings.show_date, show_author: section.settings.show_author, button_style: section.settings.button_style_post, lazyload: lazyload, blog_title_size: section.settings.blog_title_size
       endfor
     else
       for i in (1..section.settings.number_of_items)
