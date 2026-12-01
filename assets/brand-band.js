@@ -1,10 +1,10 @@
 /* « Shop per brand » : bandes de cartes de marques de l'accueil ordinateur (sections/desktop-home-shop.liquid, .dhp-bmq)
    et mobile (sections/mobile-home-shein.liquid, .mhb__mq). Chaque rangée est une zone qui défile vraiment
    (overflow-x) : le visiteur la fait glisser à gauche ou à droite au doigt, au pavé tactile, à la souris (glisser) ou
-   avec les flèches (ordinateur), avec l'élan natif du navigateur. Entre deux gestes, elle avance toute seule (rangée du
-   bas en sens inverse), sans fin : le contenu de chaque rangée est écrit deux fois, la position est ramenée dans la
+   avec les flèches (ordinateur), avec l'élan natif du navigateur. Entre deux gestes, elle avance seule d'une carte toutes
+   les 2,5 s (rangée du bas en sens inverse), sans fin : le contenu de chaque rangée est écrit deux fois, la position est ramenée dans la
    première moitié. Pause au survol, pendant un geste et 2,5 s après, hors de l'écran et onglet caché.
-   Usage : window.brandBand(box, { row: '.dhp-bmq__row', track: '.dhp-bmq__track', speed: 70, arrows: true }). */
+   Usage : window.brandBand(box, { row: '.dhp-bmq__row', track: '.dhp-bmq__track', arrows: true }). */
 (function () {
   'use strict';
   if (window.brandBand) return;
@@ -15,8 +15,7 @@
     box.setAttribute('data-band-ready', '');
     box.classList.add('is-band');
     var rows = [].slice.call(box.querySelectorAll(opts.row));
-    var speed = opts.speed || 60; // px par seconde
-    var visible = true, hover = false, until = 0, last = 0, raf = 0;
+    var visible = true, hover = false, until = 0, timer = 0, auto = false, autoEnd = 0;
 
     var state = rows.map(function (row, i) {
       var track = row.querySelector(opts.track);
@@ -35,7 +34,7 @@
       var h = half(s);
       if (h <= s.w) return;
       if (s.pos >= h) s.pos -= h;
-      else if (s.pos < 0) s.pos += h;
+      else if (s.pos < s.w) s.pos += h; // marge d'un écran : la rangée inverse peut toujours reculer d'une carte
     };
     var place = function (s) {
       wrap(s);
@@ -47,7 +46,7 @@
       place(s);
       // Défilement par le visiteur (élan compris) : la position suit, ramenée dans la boucle à la fin du geste
       s.row.addEventListener('scroll', function () {
-        if (Math.abs(s.row.scrollLeft - s.set) <= 1) return;
+        if (auto || Math.abs(s.row.scrollLeft - s.set) <= 1) return;
         s.pos = s.row.scrollLeft;
         until = Date.now() + 2500;
         var h = half(s);
@@ -120,20 +119,28 @@
     if (still) return;
     // Avance automatique seulement après la 1re action du visiteur (défilement, toucher, clic, touche) : rien ne tourne
     // pendant le chargement (ni pour les robots), comme les carrousels de l'accueil.
-    var tick = function (now) {
-      raf = requestAnimationFrame(tick);
-      var dt = last ? Math.min(now - last, 64) / 1000 : 0;
-      last = now;
+    // Avance automatique d'une carte toutes les 2,5 s, en défilement doux (fait par le navigateur, presque sans calcul) ;
+    // avant : une petite avance à chaque image, qui faisait recalculer la page en continu (PageSpeed mobile : >11 s).
+    // Seulement après la 1re action du visiteur ; pause au survol, pendant un geste et 2,5 s après, hors de l'écran.
+    var step = function () {
       if (!visible || hover || drag || document.hidden || Date.now() < until || !box.isConnected) return;
+      auto = true;
+      clearTimeout(autoEnd);
       state.forEach(function (s) {
-        s.pos += s.dir * speed * dt;
-        place(s);
+        var tile = s.track.firstElementChild;
+        var gap = parseFloat(getComputedStyle(s.track).columnGap) || 0;
+        var by = (tile ? tile.offsetWidth : 200) + gap;
+        s.row.scrollBy({ left: s.dir * by, behavior: 'smooth' });
       });
+      // Fin du défilement doux : position ramenée dans la boucle (saut invisible : les deux moitiés sont identiques)
+      autoEnd = setTimeout(function () {
+        state.forEach(function (s) { s.pos = s.row.scrollLeft; place(s); });
+        auto = false;
+      }, 900);
     };
     var start = function () {
-      if (raf) return;
-      last = 0;
-      raf = requestAnimationFrame(tick);
+      if (timer) return;
+      timer = setInterval(step, 2500);
     };
     ['scroll', 'wheel', 'keydown', 'pointerdown', 'touchstart'].forEach(function (type) {
       window.addEventListener(type, start, { once: true, passive: true, capture: true });

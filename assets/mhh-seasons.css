@@ -257,13 +257,11 @@
   .mhh .mhs-wave { width: 380%; }
 }
 
-/* Guirlandes lumineuses des sapins */
+/* Guirlandes lumineuses des sapins : allumées, sans clignoter. Le clignotement (128 cercles SVG + halo drop-shadow
+   recalculé à chaque image) faisait redessiner la bannière en continu : PageSpeed mobile très ralenti depuis le 1er déc. */
 .mhs-lt { filter: drop-shadow(0 0 2px #ffd27a); }
-.mhs-lt circle { animation: mhs-blink 1.8s ease-in-out infinite; }
-.mhs-lt circle:nth-child(2n) { animation-delay: -0.9s; }
-.mhs-lt circle:nth-child(3n) { animation-delay: -0.5s; }
-
-@keyframes mhs-blink { 50% { opacity: 0.3; } }
+.mhs-lt circle:nth-child(2n) { opacity: .75; }
+.mhs-lt circle:nth-child(3n) { opacity: .55; }
 
 /* Boules de Noël suspendues (ordinateur) */
 .mhs-orns {
