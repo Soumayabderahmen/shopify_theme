@@ -1,4 +1,5 @@
 {% comment %}theme-check-disable ImgLazyLoading{% endcomment %}
+ {% render 'article-blogposting-jsonld' %}
 {%- liquid
   assign words = article.content | split: ' '
   if words.size < 360

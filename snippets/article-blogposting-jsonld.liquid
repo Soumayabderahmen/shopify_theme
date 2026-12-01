@@ -1,0 +1,134 @@
+{%- comment -%}
+  Professional BlogPosting + BreadcrumbList JSON-LD
+  SEO + AEO for Google / Search Console / AI
+{%- endcomment -%}
+{%- if article -%}
+{%- liquid
+  assign article_url = request.origin | append: article.url
+  assign blog_url = request.origin | append: blog.url
+  assign lang_code = localization.language.iso_code | default: 'it'
+  assign desc = article.excerpt | default: article.content | strip_html | strip_newlines | truncate: 160
+  assign author_name = article.author | default: shop.name
+  assign img_url = blank
+  assign img_w = 1200
+  assign img_h = 630
+  if article.image
+    assign img_url = article.image | image_url: width: 1200 | prepend: 'https:'
+    assign img_w = article.image.width | default: 1200
+    assign img_h = article.image.height | default: 630
+  endif
+  assign date_pub = article.published_at
+  assign date_mod = article.updated_at | default: article.published_at
+  assign plain = article.content | strip_html | strip_newlines
+  assign word_count = plain | split: ' ' | size
+  assign kw = article.tags | join: ', '
+-%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "@id": {{ article_url | append: '#blogposting' | json }},
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": {{ article_url | json }}
+      },
+      "headline": {{ article.title | truncate: 110 | json }},
+      "name": {{ article.title | json }},
+      "description": {{ desc | json }},
+      "articleBody": {{ plain | truncate: 5000 | json }},
+      "datePublished": {{ date_pub | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
+      "dateModified": {{ date_mod | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
+      "inLanguage": {{ lang_code | json }},
+      "isAccessibleForFree": true,
+      "isFamilyFriendly": true,
+      "wordCount": {{ word_count }},
+      "articleSection": {{ blog.title | json }},
+      "keywords": {{ kw | json }},
+      "url": {{ article_url | json }},
+      {% if img_url != blank %}
+      "image": {
+        "@type": "ImageObject",
+        "url": {{ img_url | json }},
+        "width": {{ img_w }},
+        "height": {{ img_h }},
+        "caption": {{ article.image.alt | default: article.title | json }}
+      },
+      "thumbnailUrl": {{ img_url | json }},
+      {% endif %}
+      "author": {
+        "@type": "Person",
+        "name": {{ author_name | json }},
+        "url": {{ shop.url | json }}
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": {{ shop.url | append: '/#organization' | json }},
+        "name": {{ shop.name | json }},
+        "url": {{ shop.url | json }}
+      },
+      "speakable": {
+        "@type": "SpeakableSpecification",
+        "cssSelector": ["h1", "h2", "article", ".article", ".rte"]
+      },
+      "about": {
+        "@type": "Thing",
+        "name": {{ article.title | json }}
+      },
+      "potentialAction": {
+        "@type": "ReadAction",
+        "target": {{ article_url | json }}
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": {{ article_url | append: '#breadcrumb' | json }},
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": {{ request.origin | json }}
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": {{ blog.title | json }},
+          "item": {{ blog_url | json }}
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": {{ article.title | json }},
+          "item": {{ article_url | json }}
+        }
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "@id": {{ article_url | json }},
+      "url": {{ article_url | json }},
+      "name": {{ article.title | json }},
+      "description": {{ desc | json }},
+      "isPartOf": {
+        "@type": "WebSite",
+        "@id": {{ shop.url | append: '/#website' | json }},
+        "name": {{ shop.name | json }},
+        "url": {{ shop.url | json }}
+      },
+      "inLanguage": {{ lang_code | json }},
+      "primaryImageOfPage": {% if img_url != blank %}{
+        "@type": "ImageObject",
+        "url": {{ img_url | json }}
+      }{% else %}null{% endif %},
+      "datePublished": {{ date_pub | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
+      "dateModified": {{ date_mod | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
+      "breadcrumb": {
+        "@id": {{ article_url | append: '#breadcrumb' | json }}
+      }
+    }
+  ]
+}
+</script>
+{%- endif -%}
