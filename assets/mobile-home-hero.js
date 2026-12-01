@@ -14,6 +14,12 @@
   if (window.mhhInit || !window.matchMedia('(max-width: 760px)').matches) return;
   window.mhhInit = true;
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Photos de la bannière : elles ne changent qu'après la 1re action du visiteur (défilement, toucher, touche). Sinon chaque
+  // nouveau jeu de photos repoussait la « plus grande image » (LCP) de Chrome tant que personne n'agissait.
+  var acted = false;
+  ['scroll', 'wheel', 'keydown', 'pointerdown', 'touchstart'].forEach(function (type) {
+    window.addEventListener(type, function () { acted = true; }, { once: true, passive: true, capture: true });
+  });
 
   /* ---------- Bannière ---------- */
   var initHero = function (hero) {
@@ -81,7 +87,7 @@
     var timer = setInterval(function () {
       if (!hero.isConnected) { clearInterval(timer); return; }
       // En pause : onglet caché, bannière masquée (onglet de rayon ouvert) ou hors de l'écran
-      if (document.hidden || hero.closest('[hidden]') || hero.getBoundingClientRect().bottom < 0) return;
+      if (!acted || document.hidden || hero.closest('[hidden]') || hero.getBoundingClientRect().bottom < 0) return;
       floats.forEach(function (node) { node.classList.remove('on'); node.classList.add('off'); });
       if (txt && slides.length > 1) txt.classList.add('swap');
       setTimeout(function () {

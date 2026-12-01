@@ -35,6 +35,16 @@
     };
   })();
 
+  // Carrousels (grande carte, rayons, collections, pastilles, éditorial, objets, sélection, offres flash) : ils ne tournent
+  // qu'après la 1re action du visiteur (défilement, clic, touche, toucher). Sans ça, chaque nouvelle scène créait de nouvelles
+  // images et Chrome repoussait la « plus grande image » (LCP) tant que personne n'agissait : 18,6 s au P75 de Shopify,
+  // surtout à cause des robots qui ne touchent à rien. Après une action, Chrome arrête la mesure : plus d'effet.
+  var acted = false;
+  ['scroll', 'wheel', 'keydown', 'pointerdown', 'touchstart'].forEach(function (type) {
+    window.addEventListener(type, function () { acted = true; }, { once: true, passive: true, capture: true });
+  });
+  var turning = function (el) { return acted && onScreen(el); };
+
   // Pleine largeur : décalage du conteneur du thème et largeur sans la barre de défilement
   var setFullWidth = function () {
     root.style.setProperty('--dhp-x', root.parentElement.getBoundingClientRect().left + 'px');
@@ -216,7 +226,7 @@
         dots.forEach(function (b) { b.classList.toggle('on', Number(b.getAttribute('data-di')) === s.di); });
         preload(scenes[(i + 1) % scenes.length]);
       };
-      var run = function () { clearInterval(timer); if (!still) timer = setInterval(function () { if (!document.hidden && onScreen(art)) show((cur + 1) % scenes.length); }, STEP); };
+      var run = function () { clearInterval(timer); if (!still) timer = setInterval(function () { if (!document.hidden && turning(art)) show((cur + 1) % scenes.length); }, STEP); };
       dots.forEach(function (b) {
         b.addEventListener('click', function () {
           for (var k = 1; k <= scenes.length; k++) { var j = (cur + k) % scenes.length; if (scenes[j].di === Number(b.getAttribute('data-di'))) { show(j); break; } }
@@ -596,7 +606,7 @@
     window.addEventListener('resize', function () { if (!row.classList.contains('is-sliding')) drawRow(); });
     var runMarq = function () {
       clearInterval(marqTimer);
-      if (!still) marqTimer = setInterval(function () { if (!document.hidden && !marqHover && onScreen(marq)) showDept(current + 1); }, 5300);
+      if (!still) marqTimer = setInterval(function () { if (!document.hidden && !marqHover && turning(marq)) showDept(current + 1); }, 5300);
     };
     // Souris sur le mot géant ou sur ses produits : le rayon ne change pas (reprise 5,3 s après la sortie)
     var marqHover = false;
@@ -789,7 +799,7 @@
     coll.addEventListener('mouseleave', function () { over = false; });
     if (!still && pages > 1) {
       setTimeout(function () {
-        setInterval(function () { if (!over && !document.hidden && onScreen(coll)) go(page + 1); }, 3500);
+        setInterval(function () { if (!over && !document.hidden && turning(coll)) go(page + 1); }, 3500);
       }, index * 600);
     }
   });
@@ -823,7 +833,7 @@
       if (!still && pics.length > 1) {
         new Image().src = pics[1];
         setInterval(function () {
-          if (document.hidden || !onScreen(chip)) return;
+          if (document.hidden || !turning(chip)) return;
           n = (n + 1) % pics.length;
           chip.classList.add('is-out');
           setTimeout(function () {
@@ -902,7 +912,7 @@
     });
     if (!still) {
       setInterval(function () {
-        if (document.hidden || busy || Date.now() - lastAction < 4400 || !onScreen(grid)) return;
+        if (document.hidden || busy || Date.now() - lastAction < 4400 || !turning(grid)) return;
         if (grid.matches(':hover') || edArrows.matches(':hover') || edDotsBox.matches(':hover')) return;
         lastAction = Date.now();
         showPage(edPage + 1);
@@ -1140,7 +1150,7 @@
         });
       };
       next();
-      if (!still) setInterval(function () { if (!document.hidden && objs.length && onScreen(heading)) showObj(); }, 7000);
+      if (!still) setInterval(function () { if (!document.hidden && objs.length && turning(heading)) showObj(); }, 7000);
     };
     var started = false;
     var start = function () {
@@ -1168,7 +1178,7 @@
       feat.addEventListener('mouseenter', function () { featOver = true; });
       feat.addEventListener('mouseleave', function () { featOver = false; });
       if (featPages.length > 1) setInterval(function () {
-        if (featOver || document.hidden || !onScreen(feat)) return;
+        if (featOver || document.hidden || !turning(feat)) return;
         featPages[featAt].classList.remove('is-on');
         featPages[featAt].inert = true;
         featAt = (featAt + 1) % featPages.length;
@@ -1209,7 +1219,7 @@
       var flTimer = 0;
       var flRestart = function () {
         clearInterval(flTimer);
-        if (!still) flTimer = setInterval(function () { if (!flOver && !document.hidden && onScreen(fl)) flGo(flPage + 1); }, 6000);
+        if (!still) flTimer = setInterval(function () { if (!flOver && !document.hidden && turning(fl)) flGo(flPage + 1); }, 6000);
       };
       fl.addEventListener('mouseenter', function () { flOver = true; });
       fl.addEventListener('mouseleave', function () { flOver = false; });

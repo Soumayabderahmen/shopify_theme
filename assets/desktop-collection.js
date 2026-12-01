@@ -101,6 +101,12 @@
     var visible = true;
     var timer = 0;
     var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Photos changées seulement après la 1re action du visiteur : sinon chaque nouveau jeu repoussait la « plus grande
+    // image » (LCP) de Chrome tant que personne n'agissait (robots surtout).
+    var acted = false;
+    ['scroll', 'wheel', 'keydown', 'pointerdown', 'touchstart'].forEach(function (type) {
+      window.addEventListener(type, function () { acted = true; }, { once: true, passive: true, capture: true });
+    });
     var show = function () {
       floats.forEach(function (node, i) {
         var image = node.querySelector('img');
@@ -111,7 +117,7 @@
     };
     var cycle = function () {
       if (!art.isConnected) { clearInterval(timer); return; }
-      if (!visible || document.hidden || quickOpen()) return;
+      if (!acted || !visible || document.hidden || quickOpen()) return;
       floats.forEach(function (node) { node.classList.remove('on'); node.classList.add('off'); });
       setTimeout(function () {
         set += 1;
