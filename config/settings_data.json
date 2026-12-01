@@ -9,8 +9,6 @@
  */
 {
   "current": {
-    "marq3d_1_collection": "moda-donna-abbigliamento-scarpe-accessori",
-    "marq3d_1_product": "ballet-w-zora-flat-chestnut",
     "show_accessibility": true,
     "back_to_top_button": true,
     "logo_width": 90,
@@ -104,6 +102,8 @@
     "badge_show_ship": true,
     "badge_ship_threshold": 100,
     "badge_ship_bg": "#9E861A",
+    "marq3d_1_collection": "moda-donna-abbigliamento-scarpe-accessori",
+    "marq3d_1_product": "ballet-w-zora-flat-chestnut",
     "sections": {
       "sticky-add-to-cart": {
         "type": "sticky-add-to-cart",
@@ -219,16 +219,6 @@
         "disabled": true,
         "settings": {}
       },
-      "15885977890469162556": {
-        "type": "shopify://apps/ea-page-speed-boost/blocks/app-embed-block/b667776a-3444-4aab-a7b6-a467a3438097",
-        "disabled": false,
-        "settings": {}
-      },
-      "3979034072534932226": {
-        "type": "shopify://apps/metashop-instagram-facebook/blocks/app-embed/a2ba3b6f-1992-4528-a81d-226ccc4d2a86",
-        "disabled": false,
-        "settings": {}
-      },
       "14333413082807885516": {
         "type": "shopify://apps/web-push-notifications-bars/blocks/app-embed/a6830665-818b-47c0-9f86-48df13986a5f",
         "disabled": true,
@@ -242,11 +232,6 @@
       "14591349720731162389": {
         "type": "shopify://apps/koin/blocks/app-embed/02895843-ca31-4ee5-82a1-bfd81a36a58d",
         "disabled": false,
-        "settings": {}
-      },
-      "16156609502398088594": {
-        "type": "shopify://apps/omega-facebook-pixel/blocks/app-embed-block/ecdcc423-3dbd-480c-85e8-fdb9789cf058",
-        "disabled": true,
         "settings": {}
       },
       "4918592460924562117": {
@@ -263,13 +248,6 @@
         "type": "shopify://apps/mida-replay-heatmaps/blocks/mida_recorder/e4c350c5-eabf-426d-8014-47ef50412bd0",
         "disabled": true,
         "settings": {}
-      },
-      "13951170544780599758": {
-        "type": "shopify://apps/tapita-seo-speed/blocks/app-embed/cd37ca7a-40ad-4fdc-afd3-768701482209",
-        "disabled": true,
-        "settings": {
-          "hide_price": false
-        }
       },
       "1010346387011022953": {
         "type": "shopify://apps/gptlab/blocks/app_embed/019e923e-9c84-76cd-a285-13b157fc1dcd",
@@ -321,16 +299,6 @@
       },
       "15891388892413262111": {
         "type": "shopify://apps/essential-loyalty/blocks/theme-extension/bb1b2244-edbc-4be2-b271-04fde65a5c2f",
-        "disabled": false,
-        "settings": {}
-      },
-      "13600532231657055452": {
-        "type": "shopify://apps/essential-loyalty/blocks/honeypop-bootstrap/bb1b2244-edbc-4be2-b271-04fde65a5c2f",
-        "disabled": false,
-        "settings": {}
-      },
-      "8499042500943777878": {
-        "type": "shopify://apps/avada-seo-suite/blocks/avada-seo/15507c6e-1aa3-45d3-b698-7e175e033440",
         "disabled": false,
         "settings": {}
       },
