@@ -102,7 +102,33 @@
         <p {{ block.shopify_attributes }}>{{ article.excerpt | strip_html }}</p>
       {%- endif -%}
     {%- when 'content' -%}
-      {{ article.content }}
+      {%- comment -%}
+        SEO : phrase avec 2 liens vers les collections du sujet (snippets/article-collection-links.liquid), insérée après
+        le premier vrai paragraphe (au moins 60 caractères de texte : pas l'étiquette « Guida » / « Scarpe »). En italien
+        seulement (la phrase n'est pas traduite).
+      {%- endcomment -%}
+      {%- liquid
+        assign acl = ''
+        if request.locale.iso_code == 'it'
+          capture acl
+            render 'article-collection-links', article: article
+          endcapture
+          assign acl = acl | strip
+        endif
+      -%}
+      {%- if acl != blank -%}
+        {%- assign acl_parts = article.content | split: '</p>' -%}
+        {%- assign acl_done = false -%}
+        {%- for acl_part in acl_parts -%}
+          {{- acl_part -}}{%- unless forloop.last -%}</p>{%- endunless -%}
+          {%- unless acl_done or forloop.last -%}
+            {%- assign acl_text = acl_part | split: '<p' | last | strip_html | strip -%}
+            {%- if acl_text.size >= 60 -%}<p>{{ acl }}</p>{%- assign acl_done = true -%}{%- endif -%}
+          {%- endunless -%}
+        {%- endfor -%}
+      {%- else -%}
+        {{ article.content }}
+      {%- endif -%}
     {%- when 'share_buttons'-%}
       {%- liquid
         assign share_whatsapp = block.settings.share_whatsapp

@@ -1,0 +1,23 @@
+{%- comment -%}
+  SEO blog : phrase avec 2 liens vers les collections du sujet de l'article, insérée par sections/main-article.liquid
+  après le premier vrai paragraphe (Google donne plus de poids aux liens placés tôt dans le texte). Les articles eux-mêmes
+  ne sont pas modifiés. Nouvel article : ajouter une ligne « handle-de-l-article » ici.
+{%- endcomment -%}
+{%- assign acl_handle = article.handle | split: '/' | last -%}
+{%- comment -%} article.handle vaut « notizie/le-titre » : seulement la fin {%- endcomment -%}
+{%- case acl_handle -%}
+  {%- when 'sneakers-donna-canvas-modelli-comodi-outfit-quotidiani' -%}Trovi tutti i modelli nella collezione <a href="{{ routes.collections_url }}/scarpe-donna-collezione">scarpe donna</a> e tra le nostre <a href="{{ routes.collections_url }}/casual-sneakers-sneakers-casual">sneakers casual</a>.
+  {%- when 'orologi-donna-eleganti-novita-quartz-outfit' -%}Scopri tutta la selezione di <a href="{{ routes.collections_url }}/orologi-donne">orologi donna</a> e completa il look con i nostri <a href="{{ routes.collections_url }}/accessori-donna">accessori donna</a>.
+  {%- when 'blazer-doppiopetto-donna-abbinamento-inverno' -%}Trovi blazer e capispalla nella collezione <a href="{{ routes.collections_url }}/giacche-cappotti-donna">giacche e cappotti donna</a> e tutte le novità di <a href="{{ routes.collections_url }}/moda-donna-abbigliamento-scarpe-accessori">abbigliamento donna</a>.
+  {%- when 'piumino-lungo-donna-inverno-guida-scelta' -%}Scopri tutti i modelli tra i nostri <a href="{{ routes.collections_url }}/puffer-jackets-coats">piumini e giacche imbottite</a> e nella collezione <a href="{{ routes.collections_url }}/giacche-cappotti-donna">giacche e cappotti donna</a>.
+  {%- when 'nike-air-force-1-sneakers-iconiche-abbinamento' -%}Trovi tutti i modelli nella collezione <a href="{{ routes.collections_url }}/nike">Nike</a> e tra le nostre <a href="{{ routes.collections_url }}/sneakers-unisex">sneakers unisex</a>.
+  {%- when 'maglie-cardigan-donna-abbinamento-invernale' -%}Scopri tutta la nostra <a href="{{ routes.collections_url }}/shop">maglieria donna</a> e i capi in <a href="{{ routes.collections_url }}/womens-cashmere-clothing">cashmere donna</a>.
+  {%- when 'jeans-donna-wide-leg-come-scegliere-fit-giusto' -%}Trovi jeans e pantaloni nella collezione <a href="{{ routes.collections_url }}/moda-donna-abbigliamento-scarpe-accessori">abbigliamento donna</a> e tra i <a href="{{ routes.collections_url }}/pantaloncini_donna">pantaloncini donna</a> per la bella stagione.
+  {%- when 't-shirt-uomo-autunno-modelli-abbinamenti-perfetti' -%}Scopri tutte le <a href="{{ routes.collections_url }}/magliette">magliette</a> e la collezione completa di <a href="{{ routes.collections_url }}/abbigliamento-uomo-tutti">abbigliamento uomo</a>.
+  {%- when 'scarpe-running-uomo-guida-scelta-giusta' -%}Trovi tutti i modelli tra le nostre <a href="{{ routes.collections_url }}/scarpe-sport-uomo">scarpe da ginnastica</a> e nella collezione <a href="{{ routes.collections_url }}/scarpe-uomo">scarpe uomo</a>.
+  {%- when 'decollete-donna-come-scegliere-tacco-giusto' -%}Scopri tutti i modelli con <a href="{{ routes.collections_url }}/tacco-alto">tacco alto</a> e la collezione completa di <a href="{{ routes.collections_url }}/scarpe-donna-collezione">scarpe donna</a>.
+  {%- when 'borse-tracolla-donna-abbinamento-invernale' -%}Trovi tutti i modelli nella collezione <a href="{{ routes.collections_url }}/borse-baguette">borse donna</a> e tra i nostri <a href="{{ routes.collections_url }}/accessori-donna">accessori donna</a>.
+  {%- when 'piumino-uomo-invernale-come-sceglierlo-abbinarlo' -%}Scopri tutti i modelli tra i nostri <a href="{{ routes.collections_url }}/puffer-jackets-coats">piumini e giacche imbottite</a> e nella collezione <a href="{{ routes.collections_url }}/giacche-uomo">giacche uomo</a>.
+  {%- when 'cappotto-donna-inverno-come-scegliere' -%}Trovi tutti i modelli nella collezione <a href="{{ routes.collections_url }}/giacche-cappotti-donna">giacche e cappotti donna</a> e tra i capi di <a href="{{ routes.collections_url }}/piumini-invernale">abbigliamento invernale</a>.
+  {%- when 'parka-uomo-invernale-come-scegliere' -%}Scopri tutti i modelli nella collezione <a href="{{ routes.collections_url }}/giacche-uomo">giacche uomo</a> e tra i nostri <a href="{{ routes.collections_url }}/puffer-jackets-coats">piumini e giacche imbottite</a>.
+{%- endcase -%}
