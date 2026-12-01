@@ -1383,11 +1383,61 @@
     io.observe(box);
   };
   brandMarquee(root);
+  // Parties « more-a / -b / -c » : demandées dès l'arrivée de la page (petit script de la section ; la grande carte lit
+  // ses données dans « more-b »), mais mises dans la page et lancées seulement quand le visiteur s'en approche (un écran
+  // et demi d'avance) : la page part avec ~3 000 éléments de moins et sans le calcul des blocs du bas.
+  // L'une après l'autre : la partie suivante n'est surveillée qu'une fois la précédente construite (sinon, la place grise
+  // de la précédente, plus courte que son contenu, la faisait paraître proche de l'écran).
+  var waiting = [];
+  var chain = Promise.resolve();
+  var nearScreen = function (box, run) {
+    var done = null;
+    var go = function () { if (!done) done = run(); return done; };
+    waiting.push(go);
+    if (!('IntersectionObserver' in window)) { go(); return; }
+    chain = chain.then(function () {
+      return new Promise(function (resolve) {
+        requestAnimationFrame(function () {
+          var io = new IntersectionObserver(function (entries) {
+            if (!entries.some(function (e) { return e.isIntersecting; })) return;
+            io.disconnect();
+            go().then(resolve, resolve);
+          }, { rootMargin: '0px 0px 1000px 0px' });
+          io.observe(box);
+          // Construite autrement (bouton vers un bloc) : on passe à la suivante
+          if (done) done.then(function () { io.disconnect(); resolve(); }, resolve);
+        });
+      });
+    });
+  };
+  // Boutons de la grande carte vers un bloc pas encore construit (« Offerte » → #dhp-offerte) : tout est construit,
+  // puis la page descend jusqu'au bloc.
+  root.addEventListener('click', function (event) {
+    var link = event.target.closest && event.target.closest('a[href^="#dhp-"]');
+    if (!link) return;
+    var id = link.getAttribute('href').slice(1);
+    if (document.getElementById(id)) return;
+    event.preventDefault();
+    Promise.all(waiting.map(function (go) { return go(); })).then(function () {
+      var target = document.getElementById(id);
+      if (!target) return;
+      // Saut direct, puis 2 corrections pendant que les blocs au-dessus prennent leur vraie hauteur (une descente douce
+      // visait l'ancienne position) ; arrêtées si le visiteur fait défiler lui-même.
+      var moved = false;
+      var stop = function () { moved = true; };
+      ['wheel', 'touchstart', 'keydown'].forEach(function (type) { window.addEventListener(type, stop, { once: true, passive: true }); });
+      var jump = function () { if (!moved) target.scrollIntoView({ block: 'start' }); };
+      jump();
+      requestAnimationFrame(jump);
+      setTimeout(jump, 400);
+      setTimeout(jump, 1200);
+    });
+  });
   root.querySelectorAll('[data-dhp-more-part]').forEach(function (box) {
     var key = box.getAttribute('data-dhp-more-part');
     var request = window.dhpMore && window.dhpMore[key];
     if (!request) return;
-    request
+    nearScreen(box, function () { return request
       .then(function (html) {
         var part = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-dhp-more-in]');
         if (!part) throw new Error('dhp-more-' + key + ' vide');
@@ -1406,7 +1456,7 @@
       .catch(function (error) {
         box.removeAttribute('aria-busy');
         console.error(error);
-      });
+      }); });
   });
   };
   var readData = function (html) {

@@ -462,10 +462,17 @@
     if (window.ResizeObserver) new ResizeObserver(syncFall).observe(hero);
   };
 
+  // Accueil ordinateur (sections/desktop-home-shop.liquid) : seulement le bonnet du logo (image fixe). Plus de neige,
+  // sapins, boules ni vêtements sur la grande carte, ni de surveillance de la page : ~2 s de calcul en moins (Lighthouse).
+  var deskHome = function () { return desktop.matches && Boolean(document.querySelector('.desktop-home-shop')); };
+
   var scan = function () {
     hatLogos();
+    if (deskHome()) return;
     HEROES.forEach(function (hero) {
       if (hero[2] && !desktop.matches) return;
+      // Bannières mobiles (.mhh) : cachées sur ordinateur, pas décorées pour rien
+      if (!hero[2] && desktop.matches) return;
       document.querySelectorAll(hero[0]).forEach(function (el) {
         if (!el.hasAttribute('data-season')) decorate(el, hero[1], hero[3]);
       });
@@ -476,7 +483,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scan);
   else scan();
   // Bannières ajoutées plus tard (onglets de l'accueil, pages ouvertes sans recharger)
-  if (window.MutationObserver) {
+  if (window.MutationObserver && !deskHome()) {
     var pending = false;
     // Seulement quand un élément (pas du texte, pas un <script>/<style>/<link>) est ajouté : les applis et le compte à
     // rebours modifient le DOM en continu, et chaque passage relançait une recherche dans toute la page.
