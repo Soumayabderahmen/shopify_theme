@@ -73,41 +73,12 @@
 <meta name="twitter:image" content="{{ og_image }}">
 {%- endif %}
 {%- comment -%}
-  Données structurées communes (Organization, WebSite ; Article sur les articles). La fiche produit est dans
+  Données structurées communes (Organization, WebSite). Articles du blog : snippets/article-blogposting-jsonld.liquid
+  (BlogPosting + fil d'Ariane, rendu par sections/main-article.liquid). La fiche produit est dans
   snippets/product-jsonld.liquid (un seul bloc produit par page).
 {%- endcomment -%}
 <script type="application/ld+json">
   [
-    {%- if request.page_type == 'article' -%}
-      {
-          "@context": "https://schema.org",
-          "@type": "Article",
-          "articleBody": {{ article.content | strip_html | json }},
-          "mainEntityOfPage": {
-            "@type": "WebPage",
-            "@id": {{ canonical_url | json }}
-          },
-          "headline": {{ article.title | json }},
-          {% if article.excerpt != blank %}
-            "description": {{ article.excerpt | strip_html | json }},
-          {% endif %}
-          {% if article.image %}
-            "image": [
-               {{ article | image_url: width: 1920 | prepend: "https:" | json }}
-            ],
-          {% endif %}
-          "datePublished": {{ article.published_at | date: '%Y-%m-%dT%H:%M:%SZ' | json }},
-          "dateCreated": {{ article.created_at | date: '%Y-%m-%dT%H:%M:%SZ' | json }},
-          "author": {
-            "@type": "Person",
-            "name": {{ article.author | json }}
-          },
-          "publisher": {
-            "@type": "Organization",
-            "name": {{ shop.name | json }}
-          }
-        },
-    {%- endif -%}
     {
       "@context": "https://schema.org",
       "@type": "Organization",
