@@ -19,12 +19,12 @@
 {{ 'Disallow: /*view=quick-add' }}
 {{ 'Disallow: /*view=wishlist-card' }}
 {%- comment -%}
-  Langues dépubliées (arabe, russe, néerlandais, roumain, turc, norvégien, swahili, portugais du Brésil) : toutes leurs
+  Langues dépubliées (arabe, russe, néerlandais, roumain, turc, norvégien, swahili, portugais du Brésil ; suédois le 02/12) : toutes leurs
   adresses répondent 404 mais Google continuait de les explorer (Search Console 02/12/2026 : 12 269 pages 404, surtout
   /ar/ et /ru/). Plus explorées. Une langue republiée dans Shopify n'est plus bloquée (liste des langues publiées).
 {%- endcomment -%}
 {%- assign rb_published = localization.available_languages | map: 'iso_code' | join: '|' | downcase | prepend: '|' | append: '|' -%}
-{%- assign rb_dead = 'ar,ru,nl,ro,tr,nb,sw,pt-br' | split: ',' -%}
+{%- assign rb_dead = 'ar,ru,nl,ro,tr,nb,sw,pt-br,sv' | split: ',' -%}
 {%- for rb_code in rb_dead -%}
   {%- assign rb_key = '|' | append: rb_code | append: '|' -%}
   {%- unless rb_published contains rb_key %}
